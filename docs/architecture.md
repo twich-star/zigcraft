@@ -18,6 +18,12 @@ src/
     server.zig           # Minimal local TCP server (handshake + status request + ping/pong for testing)
 tools/
   check_public_tree.ps1  # PowerShell repo guard run in CI to block proprietary files and local caches
+launcher/
+  src/main.zig          # Placeholder launcher entry point (planned: install builds, prepare resources)
+tests/
+  README.md             # Cross-module/CLI-level tests (unit tests live next to the code)
+benchmarks/
+  README.md             # Planned benchmarks (protocol, chunk math, ZIP)
 ```
 
 `tools/check_public_tree.ps1` is a repository script (not a Zig source module) so it can run in CI

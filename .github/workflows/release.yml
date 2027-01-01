@@ -18,16 +18,28 @@ jobs:
         uses: mlugg/setup-zig@v2
         with:
           version: "0.17.1"
-      - name: Build Windows binary
+      - name: Build Windows binaries
         run: zig build -Doptimize=ReleaseFast -Dtarget=x86_64-windows --prefix "$PWD/dist/win"
-      - name: Build Linux binary
+      - name: Build Linux binaries
         run: zig build -Doptimize=ReleaseFast -Dtarget=x86_64-linux-gnu --prefix "$PWD/dist/linux"
-      - name: Build macOS binary
+      - name: Build macOS binaries
         run: zig build -Doptimize=ReleaseFast -Dtarget=x86_64-macos --prefix "$PWD/dist/mac"
-      - name: Rename macOS binary for release asset name
-        run: mv dist/mac/bin/zigcraft dist/mac/bin/zigcraft-macos-x86_64
+      - name: Rename macOS binaries for release asset names
+        run: |
+          mv dist/mac/bin/zigcraft dist/mac/bin/zigcraft-macos-x86_64
+          mv dist/mac/bin/zigcraft-launcher dist/mac/bin/zigcraft-launcher-macos-x86_64
       - name: Upload release assets
         uses: softprops/action-gh-release@v2
         with:
-          files: dist/win/bin/zigcraft.exe,dist/linux/bin/zigcraft,dist/mac/bin/zigcraft-macos-x86_64
+          draft: false
+          prerelease: false
+          make_latest: true
           generate_release_notes: true
+          fail_on_unmatched_files: true
+          files: |
+            dist/win/bin/zigcraft.exe
+            dist/win/bin/zigcraft-launcher.exe
+            dist/linux/bin/zigcraft
+            dist/linux/bin/zigcraft-launcher
+            dist/mac/bin/zigcraft-macos-x86_64
+            dist/mac/bin/zigcraft-launcher-macos-x86_64

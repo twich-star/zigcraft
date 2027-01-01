@@ -80,6 +80,17 @@ zig build run -- test-server --port 25565
 
 Your official `.minecraft` files are **never modified**.
 
+### Launcher
+
+The repository also contains a separate `launcher/` directory (mirroring the layout of the Horizon launcher) which builds the `zigcraft-launcher` executable:
+
+```sh
+zig build
+./zig-out/bin/zigcraft-launcher help
+```
+
+It is currently a placeholder; the planned launcher will install zigcraft builds and prepare resources from your own Minecraft copy. See [launcher/README.md](launcher/README.md).
+
 ---
 
 ## Clean-room guard
