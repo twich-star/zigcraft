@@ -3,7 +3,7 @@
 //! Reads a user's OWN installed `.minecraft` directory (never downloads jars or assets,
 //! never modifies the official install, never contacts Mojang/Microsoft servers) and
 //! extracts textures (`assets/minecraft/textures/**/*.png`) plus `version.json` from the
-//! user's local client jar into a local Cairn data directory OUTSIDE this repository.
+//! user's local client jar into a local zigcraft data directory OUTSIDE this repository.
 //!
 //! Safety guarantees:
 //!   - Refuses to write into `.minecraft` itself.
@@ -22,7 +22,7 @@ const zip = @import("../core/zip.zig");
 
 pub const default_max_jar_bytes: usize = 1024 * 1024 * 1024; // 1 GiB read cap
 pub const texture_prefix = "assets/minecraft/textures/";
-pub const manifest_filename = "cairn-local-manifest.json";
+pub const manifest_filename = "zigcraft-local-manifest.json";
 
 pub const PrepareOptions = struct {
     minecraft_dir: ?[]const u8 = null,
@@ -119,18 +119,18 @@ pub fn defaultPreparedDir(
     switch (os_tag) {
         .windows => {
             const appdata = envOrNull(environ, "APPDATA") orelse return error.EnvironmentNotSet;
-            return Dir.path.join(allocator, &.{ appdata, "cairn", "prepared" });
+            return Dir.path.join(allocator, &.{ appdata, "zigcraft", "prepared" });
         },
         .macos, .ios, .tvos, .visionos => {
             const home = envOrNull(environ, "HOME") orelse return error.EnvironmentNotSet;
-            return Dir.path.join(allocator, &.{ home, "Library", "Application Support", "cairn", "prepared" });
+            return Dir.path.join(allocator, &.{ home, "Library", "Application Support", "zigcraft", "prepared" });
         },
         else => {
             if (envOrNull(environ, "XDG_DATA_HOME")) |xdg| {
-                if (xdg.len > 0) return Dir.path.join(allocator, &.{ xdg, "cairn", "prepared" });
+                if (xdg.len > 0) return Dir.path.join(allocator, &.{ xdg, "zigcraft", "prepared" });
             }
             const home = envOrNull(environ, "HOME") orelse return error.EnvironmentNotSet;
-            return Dir.path.join(allocator, &.{ home, ".local", "share", "cairn", "prepared" });
+            return Dir.path.join(allocator, &.{ home, ".local", "share", "zigcraft", "prepared" });
         },
     }
 }
@@ -561,7 +561,7 @@ pub fn prepare(allocator: Allocator, io: Io, options: PrepareOptions) !PrepareRe
 
     const manifest = Manifest{
         .format_version = 1,
-        .tool = "cairn prepare (local-only asset preparation)",
+        .tool = "zigcraft prepare (local-only asset preparation)",
         .version = version,
         .version_id = version_id,
         .protocol_version = protocol_version,
@@ -720,13 +720,13 @@ test "inspectInstall and prepare extract textures + version.json from synthetic 
 
     const def_prep = try defaultPreparedDir(allocator, &environ, .windows);
     defer allocator.free(def_prep);
-    const expected_def_prep = try Dir.path.join(allocator, &.{ base, "cairn", "prepared" });
+    const expected_def_prep = try Dir.path.join(allocator, &.{ base, "zigcraft", "prepared" });
     defer allocator.free(expected_def_prep);
     try std.testing.expectEqualStrings(expected_def_prep, def_prep);
 
     const def_prep_linux = try defaultPreparedDir(allocator, &environ, .linux);
     defer allocator.free(def_prep_linux);
-    const expected_linux = try Dir.path.join(allocator, &.{ base, ".local", "share", "cairn", "prepared" });
+    const expected_linux = try Dir.path.join(allocator, &.{ base, ".local", "share", "zigcraft", "prepared" });
     defer allocator.free(expected_linux);
     try std.testing.expectEqualStrings(expected_linux, def_prep_linux);
 

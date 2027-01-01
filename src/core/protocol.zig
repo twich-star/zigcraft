@@ -267,11 +267,11 @@ test "string roundtrip and length cap" {
     const alloc = std.testing.allocator;
     var aw: Writer.Allocating = .init(alloc);
     defer aw.deinit();
-    try writeString(&aw.writer, "cairn-\xC3\xA9");
+    try writeString(&aw.writer, "zigcraft-\xC3\xA9");
     var r = Reader.fixed(aw.written());
     const s = try readStringAlloc(alloc, &r, 64);
     defer alloc.free(s);
-    try std.testing.expectEqualStrings("cairn-\xC3\xA9", s);
+    try std.testing.expectEqualStrings("zigcraft-\xC3\xA9", s);
 
     var r_cap = Reader.fixed(&.{ 10, 'a' });
     try std.testing.expectError(error.StringTooLong, readStringAlloc(alloc, &r_cap, 4));

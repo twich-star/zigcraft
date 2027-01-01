@@ -1,8 +1,8 @@
-//! Cairn CLI entry point.
+//! zigcraft CLI entry point.
 //!
 //! Subcommands:
 //!   help          Show usage and available commands
-//!   version       Print Cairn version
+//!   version       Print zigcraft version
 //!   status        Read-only check of local Minecraft installation and prepared cache
 //!   protocol      Show local protocol/framing info and prepared protocol version if known
 //!   prepare       Local-only extraction of textures + version.json from user's own install
@@ -10,7 +10,7 @@
 
 const std = @import("std");
 const builtin = @import("builtin");
-const cairn = @import("cairn");
+const zigcraft = @import("zigcraft");
 
 const Io = std.Io;
 const Dir = Io.Dir;
@@ -26,8 +26,8 @@ const StatusArgs = struct {
 };
 
 const TestServerArgs = struct {
-    bind: []const u8 = cairn.server.default_bind,
-    port: u16 = cairn.server.default_port,
+    bind: []const u8 = zigcraft.server.default_bind,
+    port: u16 = zigcraft.server.default_port,
     protocol_version: ?i32 = null,
     motd: ?[]const u8 = null,
     out_dir: ?[]const u8 = null,
@@ -147,11 +147,11 @@ fn printStderr(io: Io, comptime fmt: []const u8, args: anytype) void {
 }
 
 const help_text =
-    \\Cairn 0.0.1 - clean-room voxel game client & server written from scratch in Zig
+    \\zigcraft 0.0.1 - clean-room voxel game client & server written from scratch in Zig
     \\Compatible target: Minecraft Java Edition (BYO owned copy; unofficial fan project).
     \\
     \\Usage:
-    \\  cairn <command> [options]
+    \\  zigcraft <command> [options]
     \\
     \\Commands:
     \\  help                              Show this help message
@@ -162,7 +162,7 @@ const help_text =
     \\      --version <id>                Version id under versions/ (auto-detected if omitted)
     \\      --minecraft-dir <dir>         Override path to .minecraft (read-only)
     \\      --out-dir <dir>               Output cache outside any git repo
-    \\                                    (default: %APPDATA%\cairn\prepared or ~/.local/share/cairn/prepared)
+    \\                                    (default: %APPDATA%\zigcraft\prepared or ~/.local/share/zigcraft/prepared)
     \\  test-server [options]             Local TCP status-ping test server (alias: server)
     \\      --port <port>                 TCP port (default: 25565)
     \\      --bind <ip>                   Bind address (default: 127.0.0.1; use 0.0.0.0 for LAN)
@@ -170,14 +170,14 @@ const help_text =
     \\      --motd <text>                 Status description text
     \\
     \\Legal & clean-room notes:
-    \\  - Cairn never downloads or ships Minecraft jars, textures, or decompiled code.
+    \\  - zigcraft never downloads or ships Minecraft jars, textures, or decompiled code.
     \\  - `prepare` reads your own installed files and writes ONLY to your local output folder.
     \\  - Never commit prepared assets to git. Run tools/check_public_tree.ps1 before pushing.
     \\
 ;
 
 fn readPreparedProtocolVersion(io: Io, allocator: std.mem.Allocator, out_dir: []const u8) ?i32 {
-    const p = Dir.path.join(allocator, &.{ out_dir, cairn.assets.manifest_filename }) catch return null;
+    const p = Dir.path.join(allocator, &.{ out_dir, zigcraft.assets.manifest_filename }) catch return null;
     defer allocator.free(p);
     const raw = Dir.cwd().readFileAlloc(io, p, allocator, .limited(1024 * 1024)) catch return null;
     defer allocator.free(raw);
@@ -222,22 +222,22 @@ pub fn main(init: std.process.Init) !u8 {
     }
 
     if (std.mem.eql(u8, cmd, "version") or std.mem.eql(u8, cmd, "--version") or std.mem.eql(u8, cmd, "-V")) {
-        try printStdout(io, "{s} (MIT, clean-room Zig {s})\n", .{ cairn.version_string, builtin.zig_version_string });
+        try printStdout(io, "{s} (MIT, clean-room Zig {s})\n", .{ zigcraft.version_string, builtin.zig_version_string });
         return 0;
     }
 
     if (std.mem.eql(u8, cmd, "status")) {
         const sargs = parseStatusArgs(rest) catch |err| {
-            printStderr(io, "cairn status: argument error: {t}\nRun 'cairn help' for usage.\n", .{err});
+            printStderr(io, "zigcraft status: argument error: {t}\nRun 'zigcraft help' for usage.\n", .{err});
             return 1;
         };
-        var st = cairn.assets.inspectInstall(gpa, io, init.environ_map, builtin.os.tag, sargs.minecraft_dir) catch |err| {
-            printStderr(io, "cairn status: failed to inspect install: {t}\n", .{err});
+        var st = zigcraft.assets.inspectInstall(gpa, io, init.environ_map, builtin.os.tag, sargs.minecraft_dir) catch |err| {
+            printStderr(io, "zigcraft status: failed to inspect install: {t}\n", .{err});
             return 1;
         };
         defer st.deinit(gpa);
 
-        try printStdout(io, "Cairn local installation status (read-only check)\n", .{});
+        try printStdout(io, "zigcraft local installation status (read-only check)\n", .{});
         try printStdout(io, "  .minecraft directory       : {s}\n", .{st.minecraft_dir});
         try printStdout(io, "  .minecraft exists          : {s}\n", .{if (st.minecraft_dir_exists) "yes" else "no"});
         try printStdout(io, "  versions/ exists           : {s}\n", .{if (st.versions_dir_exists) "yes" else "no"});
@@ -252,7 +252,7 @@ pub fn main(init: std.process.Init) !u8 {
         }
         try printStdout(io, "  default local cache folder : {s}\n", .{st.prepared_default_dir});
         try printStdout(io, "  cached manifest present    : {s}\n", .{if (st.existing_manifest_exists) "yes" else "no"});
-        try printStdout(io, "\nNothing was modified. Run 'cairn prepare' to prepare local assets for your account.\n", .{});
+        try printStdout(io, "\nNothing was modified. Run 'zigcraft prepare' to prepare local assets for your account.\n", .{});
         return 0;
     }
 
@@ -261,7 +261,7 @@ pub fn main(init: std.process.Init) !u8 {
         var i: usize = 0;
         while (true) {
             switch (nextFlag(rest, &i) catch |err| {
-                printStderr(io, "cairn protocol: argument error: {t}\n", .{err});
+                printStderr(io, "zigcraft protocol: argument error: {t}\n", .{err});
                 return 1;
             }) {
                 .end => break,
@@ -269,7 +269,7 @@ pub fn main(init: std.process.Init) !u8 {
                     if (std.mem.eql(u8, f.name, "out-dir")) {
                         out_dir = f.value;
                     } else {
-                        printStderr(io, "cairn protocol: unknown flag --{s}\n", .{f.name});
+                        printStderr(io, "zigcraft protocol: unknown flag --{s}\n", .{f.name});
                         return 1;
                     }
                 },
@@ -279,12 +279,12 @@ pub fn main(init: std.process.Init) !u8 {
         const effective_dir = if (out_dir) |d|
             try gpa.dupe(u8, d)
         else
-            cairn.assets.defaultPreparedDir(gpa, init.environ_map, builtin.os.tag) catch try gpa.dupe(u8, ".");
+            zigcraft.assets.defaultPreparedDir(gpa, init.environ_map, builtin.os.tag) catch try gpa.dupe(u8, ".");
         defer gpa.free(effective_dir);
 
         const local_proto = readPreparedProtocolVersion(io, arena, effective_dir);
         try printStdout(io,
-            \\Cairn wire protocol summary (clean-room)
+            \\zigcraft wire protocol summary (clean-room)
             \\  Framing            : VarInt length prefix + uncompressed packet body (handshake/status)
             \\  VarInt             : little-endian base-128 over two's complement (max 5 bytes for i32)
             \\  VarLong            : little-endian base-128 over two's complement (max 10 bytes for i64)
@@ -296,18 +296,18 @@ pub fn main(init: std.process.Init) !u8 {
         if (local_proto) |pv| {
             try printStdout(io, "  Local manifest     : {s} (protocol_version = {d})\n", .{ effective_dir, pv });
         } else {
-            try printStdout(io, "  Local manifest     : none found in {s} (run 'cairn prepare' to read protocol_version from your install)\n", .{effective_dir});
+            try printStdout(io, "  Local manifest     : none found in {s} (run 'zigcraft prepare' to read protocol_version from your install)\n", .{effective_dir});
         }
         return 0;
     }
 
     if (std.mem.eql(u8, cmd, "prepare")) {
         const pargs = parsePrepareArgs(rest) catch |err| {
-            printStderr(io, "cairn prepare: argument error: {t}\nRun 'cairn help' for usage.\n", .{err});
+            printStderr(io, "zigcraft prepare: argument error: {t}\nRun 'zigcraft help' for usage.\n", .{err});
             return 1;
         };
 
-        var report = cairn.assets.prepare(gpa, io, .{
+        var report = zigcraft.assets.prepare(gpa, io, .{
             .minecraft_dir = pargs.minecraft_dir,
             .out_dir = pargs.out_dir,
             .version = pargs.version,
@@ -315,14 +315,14 @@ pub fn main(init: std.process.Init) !u8 {
             .os_tag = builtin.os.tag,
         }) catch |err| {
             switch (err) {
-                error.VersionNotInstalled => printStderr(io, "cairn prepare: requested version is not installed in .minecraft/versions.\nRun 'cairn status' to see detected versions.\n", .{}),
-                error.ClientJarNotFound => printStderr(io, "cairn prepare: client jar not found. Launch this Minecraft version once in the official launcher, then re-run.\n", .{}),
-                error.VersionJsonNotFound => printStderr(io, "cairn prepare: <version>.json metadata not found for the selected version.\n", .{}),
-                error.VersionJsonMissingInJar => printStderr(io, "cairn prepare: version.json is missing from inside the client jar (corrupt/incomplete jar?).\n", .{}),
-                error.NoInstalledVersionFound => printStderr(io, "cairn prepare: no installed Minecraft Java Edition versions found.\nInstall and run Minecraft once, or pass --minecraft-dir / --version.\n", .{}),
-                error.RefusingToWriteInsideMinecraftDir, error.OutputDirWouldContainMinecraftDir => printStderr(io, "cairn prepare: refusing to write inside .minecraft (official game files must never be modified). Choose an external --out-dir.\n", .{}),
-                error.RefusingToWriteInsideGitRepo => printStderr(io, "cairn prepare: refusing to write inside a git working tree so proprietary assets can never be committed.\nChoose a local cache outside git (default: %APPDATA%\\cairn\\prepared or ~/.local/share/cairn/prepared).\n", .{}),
-                else => printStderr(io, "cairn prepare: failed: {t}\n", .{err}),
+                error.VersionNotInstalled => printStderr(io, "zigcraft prepare: requested version is not installed in .minecraft/versions.\nRun 'zigcraft status' to see detected versions.\n", .{}),
+                error.ClientJarNotFound => printStderr(io, "zigcraft prepare: client jar not found. Launch this Minecraft version once in the official launcher, then re-run.\n", .{}),
+                error.VersionJsonNotFound => printStderr(io, "zigcraft prepare: <version>.json metadata not found for the selected version.\n", .{}),
+                error.VersionJsonMissingInJar => printStderr(io, "zigcraft prepare: version.json is missing from inside the client jar (corrupt/incomplete jar?).\n", .{}),
+                error.NoInstalledVersionFound => printStderr(io, "zigcraft prepare: no installed Minecraft Java Edition versions found.\nInstall and run Minecraft once, or pass --minecraft-dir / --version.\n", .{}),
+                error.RefusingToWriteInsideMinecraftDir, error.OutputDirWouldContainMinecraftDir => printStderr(io, "zigcraft prepare: refusing to write inside .minecraft (official game files must never be modified). Choose an external --out-dir.\n", .{}),
+                error.RefusingToWriteInsideGitRepo => printStderr(io, "zigcraft prepare: refusing to write inside a git working tree so proprietary assets can never be committed.\nChoose a local cache outside git (default: %APPDATA%\\zigcraft\\prepared or ~/.local/share/zigcraft/prepared).\n", .{}),
+                else => printStderr(io, "zigcraft prepare: failed: {t}\n", .{err}),
             }
             return 1;
         };
@@ -348,7 +348,7 @@ pub fn main(init: std.process.Init) !u8 {
 
     if (std.mem.eql(u8, cmd, "test-server") or std.mem.eql(u8, cmd, "server")) {
         const targs = parseTestServerArgs(rest) catch |err| {
-            printStderr(io, "cairn test-server: argument error: {t}\nRun 'cairn help' for usage.\n", .{err});
+            printStderr(io, "zigcraft test-server: argument error: {t}\nRun 'zigcraft help' for usage.\n", .{err});
             return 1;
         };
 
@@ -357,27 +357,27 @@ pub fn main(init: std.process.Init) !u8 {
             const out_dir = if (targs.out_dir) |d|
                 try arena.dupe(u8, d)
             else
-                cairn.assets.defaultPreparedDir(arena, init.environ_map, builtin.os.tag) catch null;
+                zigcraft.assets.defaultPreparedDir(arena, init.environ_map, builtin.os.tag) catch null;
             if (out_dir) |od| {
                 if (readPreparedProtocolVersion(io, arena, od)) |pv| protocol_version = pv;
             }
         }
 
-        var opts = cairn.server.ServerOptions{
+        var opts = zigcraft.server.ServerOptions{
             .bind_address = targs.bind,
             .port = targs.port,
             .protocol_version = protocol_version,
         };
         if (targs.motd) |m| opts.motd = m;
 
-        cairn.server.runTestServer(io, arena, opts) catch |err| {
-            printStderr(io, "cairn test-server: failed to run server on {s}:{d}: {t}\n", .{ opts.bind_address, opts.port, err });
+        zigcraft.server.runTestServer(io, arena, opts) catch |err| {
+            printStderr(io, "zigcraft test-server: failed to run server on {s}:{d}: {t}\n", .{ opts.bind_address, opts.port, err });
             return 1;
         };
         return 0;
     }
 
-    printStderr(io, "Unknown command: {s}\nRun 'cairn help' for available commands.\n", .{cmd});
+    printStderr(io, "Unknown command: {s}\nRun 'zigcraft help' for available commands.\n", .{cmd});
     return 1;
 }
 

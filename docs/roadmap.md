@@ -1,6 +1,6 @@
-# Cairn Roadmap
+# zigcraft Roadmap
 
-Cairn aims to become a clean-room voxel client and server written in Zig, compatible with Minecraft Java Edition. This is a long-term open-source journey — milestones are honest about what is built vs. planned.
+zigcraft aims to become a clean-room voxel client and server written in Zig, compatible with Minecraft Java Edition. This is a long-term open-source journey — milestones are honest about what is built vs. planned.
 
 ## Milestone 0 — Foundation (this initial commit)
 
@@ -36,7 +36,7 @@ Cairn aims to become a clean-room voxel client and server written in Zig, compat
 - [ ] Block break/place packets, inventory state synchronization
 - [ ] Entity position updates, interpolation, basic physics
 - [ ] Dimension handling, chat, player list
-- [ ] Parity harnesses comparing Cairn and vanilla outputs for given inputs (block breaks, chunk packets, world serialization)
+- [ ] Parity harnesses comparing zigcraft and vanilla outputs for given inputs (block breaks, chunk packets, world serialization)
 
 ## Milestone 5 — Modding & tooling
 

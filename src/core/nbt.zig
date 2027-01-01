@@ -389,7 +389,7 @@ test "NBT all tag types roundtrip with nested lists and compounds" {
     outer_entries[4].value = .{ .float = 3.5 };
     outer_entries[5].value = .{ .double = -0.125 };
     outer_entries[6].value = .{ .byte_array = list_bytes };
-    outer_entries[7].value = .{ .string = try a.dupe(u8, "Cairn \xE2\x9B\x8F") };
+    outer_entries[7].value = .{ .string = try a.dupe(u8, "zigcraft \xE2\x9B\x8F") };
     outer_entries[8].value = .{ .list = .{ .element_type = .list, .items = nested_items } };
     outer_entries[9].value = .{ .compound = inner_entries };
     outer_entries[10].value = .{ .int_array = ints };
@@ -412,7 +412,7 @@ test "NBT all tag types roundtrip with nested lists and compounds" {
     try std.testing.expectEqual(@as(f32, 3.5), compoundGet(c, "f").?.float);
     try std.testing.expectEqual(@as(f64, -0.125), compoundGet(c, "d").?.double);
     try std.testing.expectEqualSlices(u8, &.{ 0x00, 0x7F, 0x80, 0xFF }, compoundGet(c, "ba").?.byte_array);
-    try std.testing.expectEqualStrings("Cairn \xE2\x9B\x8F", compoundGet(c, "str").?.string);
+    try std.testing.expectEqualStrings("zigcraft \xE2\x9B\x8F", compoundGet(c, "str").?.string);
     const lst = compoundGet(c, "lst").?.list;
     try std.testing.expectEqual(TagType.list, lst.element_type);
     try std.testing.expectEqual(@as(usize, 1), lst.items.len);

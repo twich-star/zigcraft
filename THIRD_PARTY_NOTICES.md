@@ -1,6 +1,6 @@
 # Third-Party Notices
 
-Cairn's code is written from scratch in Zig and links only the Zig standard library.
+zigcraft's code is written from scratch in Zig and links only the Zig standard library.
 
 ## Zig
 

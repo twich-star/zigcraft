@@ -19,8 +19,8 @@ pub const ServerOptions = struct {
     bind_address: []const u8 = default_bind,
     port: u16 = default_port,
     protocol_version: i32 = 0,
-    version_name: []const u8 = "Cairn Test Server",
-    motd: []const u8 = "Cairn local test server (Milestone 0 - status ping ready)",
+    version_name: []const u8 = "zigcraft Test Server",
+    motd: []const u8 = "zigcraft local test server (Milestone 0 - status ping ready)",
     max_players: i32 = 20,
 };
 
@@ -147,7 +147,7 @@ pub fn handlePayload(
             if (packet_id == 0x00) {
                 return .{ .login_disconnect = try encodeLoginDisconnectFrame(
                     allocator,
-                    "Cairn Milestone 0 test server: gameplay login is not implemented yet. Use server-list ping to test status.",
+                    "zigcraft Milestone 0 test server: gameplay login is not implemented yet. Use server-list ping to test status.",
                 ) };
             }
             return .close;
@@ -207,7 +207,7 @@ pub fn serveConnection(
     }
 }
 
-/// Runs the blocking accept loop (for the `cairn test-server` CLI command).
+/// Runs the blocking accept loop (for the `zigcraft test-server` CLI command).
 pub fn runTestServer(io: Io, allocator: Allocator, options: ServerOptions) !void {
     const addr = try std.Io.net.IpAddress.parse(options.bind_address, options.port);
     var server = try addr.listen(io, .{ .reuse_address = true });
@@ -217,7 +217,7 @@ pub fn runTestServer(io: Io, allocator: Allocator, options: ServerOptions) !void
     var out_file = std.Io.File.stdout().writer(io, &out_buf);
     const out = &out_file.interface;
     try out.print(
-        "Cairn test server listening on {s}:{d} (protocol {d}, \"{s}\")\n" ++
+        "zigcraft test server listening on {s}:{d} (protocol {d}, \"{s}\")\n" ++
             "Implements handshake + status request + ping/pong. Press Ctrl+C to stop.\n",
         .{ options.bind_address, options.port, options.protocol_version, options.version_name },
     );
@@ -225,11 +225,11 @@ pub fn runTestServer(io: Io, allocator: Allocator, options: ServerOptions) !void
 
     while (true) {
         const stream = server.accept(io) catch |err| {
-            std.debug.print("cairn test-server: accept error: {t}\n", .{err});
+            std.debug.print("zigcraft test-server: accept error: {t}\n", .{err});
             continue;
         };
         serveConnection(io, allocator, stream, options) catch |err| {
-            std.debug.print("cairn test-server: client session ended with error: {t}\n", .{err});
+            std.debug.print("zigcraft test-server: client session ended with error: {t}\n", .{err});
         };
         stream.close(io);
     }
@@ -239,8 +239,8 @@ test "handshake -> status request -> ping/pong sequence produces valid frames of
     const alloc = std.testing.allocator;
     const opts = ServerOptions{
         .protocol_version = 768,
-        .version_name = "Cairn 0.0.1 (test)",
-        .motd = "Hello from Cairn test",
+        .version_name = "zigcraft 0.0.1 (test)",
+        .motd = "Hello from zigcraft test",
     };
 
     var state: ConnState = .handshaking;
@@ -272,7 +272,7 @@ test "handshake -> status request -> ping/pong sequence produces valid frames of
             // Validate JSON is syntactically valid and carries expected fields.
             var parsed = try std.json.parseFromSlice(std.json.Value, alloc, json_str, .{});
             defer parsed.deinit();
-            try std.testing.expectEqualStrings("Hello from Cairn test", parsed.value.object.get("description").?.object.get("text").?.string);
+            try std.testing.expectEqualStrings("Hello from zigcraft test", parsed.value.object.get("description").?.object.get("text").?.string);
             try std.testing.expectEqual(@as(i64, 768), parsed.value.object.get("version").?.object.get("protocol").?.integer);
         },
         else => return error.UnexpectedTestResult,
@@ -298,7 +298,7 @@ test "serveConnection handles real TCP loopback status and ping then closes clea
     defer server.deinit(io);
     const port = server.socket.address.getPort();
 
-    const opts = ServerOptions{ .protocol_version = 768, .version_name = "Cairn loopback test", .motd = "loopback ok" };
+    const opts = ServerOptions{ .protocol_version = 768, .version_name = "zigcraft loopback test", .motd = "loopback ok" };
 
     const ServerThreadCtx = struct {
         io: std.Io,

@@ -1,0 +1,12 @@
+# Ignore Zig build artifacts and local caches
+.zig-cache/
+zig-cache/
+zig-out/
+zig-pkg/
+.git/
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+*.local.json
+config.local.json

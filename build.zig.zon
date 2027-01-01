@@ -1,8 +1,8 @@
 .{
-    .name = .cairn,
+    .name = .zigcraft,
     .version = "0.0.1",
     .minimum_zig_version = "0.17.1",
-    .fingerprint = 0x6b2fcd6258f29206,
+    .fingerprint = 0x6113d97ccdd723d9,
     .dependencies = .{},
     .paths = .{
         "build.zig",

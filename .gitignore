@@ -23,7 +23,7 @@ Thumbs.db
 # NEVER commit locally prepared Minecraft assets or extracted resources
 prepared/
 local-assets/
-.cairn-data/
+.zigcraft-data/
 assets/minecraft/
 **/assets/minecraft/
 

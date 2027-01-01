@@ -6,7 +6,7 @@ Please open a private security advisory on GitHub for this repository, or open a
 
 ## Proprietary files in the repository
 
-Cairn is a clean-room project. If you ever find Mojang/Microsoft code, textures, sounds, jars, or decompiled classes in this repository or its git history, **open a high-priority issue immediately** so it can be removed (including from git history if needed).
+zigcraft is a clean-room project. If you ever find Mojang/Microsoft code, textures, sounds, jars, or decompiled classes in this repository or its git history, **open a high-priority issue immediately** so it can be removed (including from git history if needed).
 
 Automated protection:
 - CI runs `tools/check_public_tree.zig` on every pull request.

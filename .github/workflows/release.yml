@@ -25,9 +25,9 @@ jobs:
       - name: Build macOS binary
         run: zig build -Doptimize=ReleaseFast -Dtarget=x86_64-macos --prefix "$PWD/dist/mac"
       - name: Rename macOS binary for release asset name
-        run: mv dist/mac/bin/cairn dist/mac/bin/cairn-macos-x86_64
+        run: mv dist/mac/bin/zigcraft dist/mac/bin/zigcraft-macos-x86_64
       - name: Upload release assets
         uses: softprops/action-gh-release@v2
         with:
-          files: dist/win/bin/cairn.exe,dist/linux/bin/cairn,dist/mac/bin/cairn-macos-x86_64
+          files: dist/win/bin/zigcraft.exe,dist/linux/bin/zigcraft,dist/mac/bin/zigcraft-macos-x86_64
           generate_release_notes: true

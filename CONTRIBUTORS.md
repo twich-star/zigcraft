@@ -1,6 +1,6 @@
 # Contributors
 
-Cairn is built in the open by humans and AI coding agents.
+zigcraft is built in the open by humans and AI coding agents.
 
 ## Founding contributors
 

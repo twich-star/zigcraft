@@ -1,12 +1,12 @@
-//! Cairn library root — public modules shared by the CLI, tests, and future client/server binaries.
+//! zigcraft library root — public modules shared by the CLI, tests, and future client/server binaries.
 //!
 //! Clean-room project: no Mojang, Microsoft, or OpenJDK code is included or linked.
 
 const std = @import("std");
 
 pub const version = "0.0.1";
-pub const version_string = "cairn " ++ version;
-pub const homepage = "https://github.com/twich-star/cairn-zig";
+pub const version_string = "zigcraft " ++ version;
+pub const homepage = "https://github.com/twich-star/zigcraft";
 pub const license = "MIT";
 
 pub const protocol = @import("core/protocol.zig");

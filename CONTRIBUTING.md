@@ -1,6 +1,6 @@
-# Contributing to Cairn
+# Contributing to zigcraft
 
-Thanks for helping build Cairn! Whether you are a human or an AI agent, please read this file and [docs/cleanroom.md](docs/cleanroom.md) before submitting code.
+Thanks for helping build zigcraft! Whether you are a human or an AI agent, please read this file and [docs/cleanroom.md](docs/cleanroom.md) before submitting code.
 
 ## Ground rules
 
@@ -16,8 +16,8 @@ Thanks for helping build Cairn! Whether you are a human or an AI agent, please r
 1. Install **Zig** (see `zig version` in CI — currently targeting Zig 0.17.x).
 2. Clone and build:
    ```sh
-   git clone https://github.com/twich-star/cairn-zig.git
-   cd cairn-zig
+   git clone https://github.com/twich-star/zigcraft.git
+   cd zigcraft
    zig build
    zig build test
    ```

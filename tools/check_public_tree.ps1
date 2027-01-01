@@ -1,4 +1,4 @@
-# Cross-platform public-tree guard for Cairn.
+# Cross-platform public-tree guard for zigcraft.
 # Runs on Windows, macOS, and Linux (PowerShell 5.1 or PowerShell 7+).
 # Usage:
 #   pwsh -File tools/check_public_tree.ps1
@@ -32,7 +32,7 @@ try {
             continue
         }
 
-        if ($relNorm -match '(^|/)assets/minecraft/' -or $relNorm -match '(^|/)(prepared|local-assets|\.cairn-data)(/|$)') {
+        if ($relNorm -match '(^|/)assets/minecraft/' -or $relNorm -match '(^|/)(prepared|local-assets|\.zigcraft-data)(/|$)') {
             $errors.Add("Forbidden local-asset / prepared directory path: $relNorm")
             continue
         }

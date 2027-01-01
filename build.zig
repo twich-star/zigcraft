@@ -15,12 +15,12 @@ pub fn build(b: *std.Build) void {
         .target = target,
         .optimize = optimize,
         .imports = &.{
-            .{ .name = "cairn", .module = lib_mod },
+            .{ .name = "zigcraft", .module = lib_mod },
         },
     });
 
     const exe = b.addExecutable(.{
-        .name = "cairn",
+        .name = "zigcraft",
         .root_module = exe_mod,
     });
     b.installArtifact(exe);
@@ -28,8 +28,20 @@ pub fn build(b: *std.Build) void {
     const run_cmd = b.addRunArtifact(exe);
     run_cmd.step.dependOn(b.getInstallStep());
 
-    const run_step = b.step("run", "Run the Cairn CLI");
+    const run_step = b.step("run", "Run the zigcraft CLI");
     run_step.dependOn(&run_cmd.step);
+
+    const launcher_mod = b.createModule(.{
+        .root_source_file = b.path("launcher/src/main.zig"),
+        .target = target,
+        .optimize = optimize,
+    });
+
+    const launcher_exe = b.addExecutable(.{
+        .name = "zigcraft-launcher",
+        .root_module = launcher_mod,
+    });
+    b.installArtifact(launcher_exe);
 
     const lib_tests = b.addTest(.{
         .root_module = lib_mod,

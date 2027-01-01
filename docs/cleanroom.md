@@ -23,17 +23,17 @@ CI runs `zig run tools/check_public_tree.zig` to catch common violations automat
 
 Compatibility is achieved through **clean-room specification and behavioral parity testing**, not by copying or translating source:
 
-1. **Black-box observation:** run two compatible processes (a vanilla server we are authorized to run and our Cairn client, or vice versa) and record the network packets or world files they exchange. Observing network bytes sent to us by a server we connect to is protocol observation, not copying source code.
+1. **Black-box observation:** run two compatible processes (a vanilla server we are authorized to run and our zigcraft client, or vice versa) and record the network packets or world files they exchange. Observing network bytes sent to us by a server we connect to is protocol observation, not copying source code.
 2. **Document first:** write down the specification in `docs/protocol/` or `docs/spec/` (packet IDs, field order, endianness, scaling factors) in our own words.
 3. **Implement from the spec:** write Zig code from the spec document. If the same person/agent writes both the spec and the code, the spec must cite only protocol observations or public format docs — never decompiled Java lines.
 
 ## 4. Local-only asset preparation
 
-`cairn prepare` runs **only on a player's own computer** and reads **only that player's own installed game** to populate a **local, non-git-tracked cache**.
+`zigcraft prepare` runs **only on a player's own computer** and reads **only that player's own installed game** to populate a **local, non-git-tracked cache**.
 
-- Output default location on Windows: `%APPDATA%\cairn\prepared\assets` (never inside this repo).
+- Output default location on Windows: `%APPDATA%\zigcraft\prepared\assets` (never inside this repo).
 - The `.gitignore` and `check_public_tree` tool block `assets/minecraft/` and `*.jar` from being committed.
-- We never ship a pre-populated asset pack in Releases. Users run `cairn prepare` themselves.
+- We never ship a pre-populated asset pack in Releases. Users run `zigcraft prepare` themselves.
 
 ## 5. AI and agent contributions
 

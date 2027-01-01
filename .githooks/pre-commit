@@ -1,0 +1,9 @@
+#!/bin/sh
+# Run the public-tree guard before committing.
+if command -v pwsh >/dev/null 2>&1; then
+    exec pwsh -NoProfile -ExecutionPolicy Bypass -File tools/check_public_tree.ps1
+elif command -v powershell >/dev/null 2>&1; then
+    exec powershell -NoProfile -ExecutionPolicy Bypass -File tools/check_public_tree.ps1
+fi
+echo "check_public_tree: pwsh or powershell not found" >&2
+exit 1

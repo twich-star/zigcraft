@@ -1,6 +1,6 @@
-# Cairn Architecture
+# zigcraft Architecture
 
-Cairn is structured as a small set of focused Zig modules so client, server, and tooling can share core logic.
+zigcraft is structured as a small set of focused Zig modules so client, server, and tooling can share core logic.
 
 ```
 src/
@@ -29,7 +29,7 @@ client jar directly in Zig without shelling out to external unzip tools or addin
 1. **Clean-room first.** Every module is implemented from public specifications and observed wire behavior.
 2. **Zero dependency on Mojang binaries in source control.** Dependencies in `build.zig.zon` (if any are added later) must be permissive open source.
 3. **Offline-friendly core tests.** All unit tests run without a Minecraft account or network access. Any test that connects to a server must be opt-in.
-4. **Explicit protocol versioning.** Protocol version numbers are read from the user's own installed `version.json` during `prepare` (or passed explicitly on the CLI), so Cairn never guesses wrong version numbers for new Minecraft releases.
+4. **Explicit protocol versioning.** Protocol version numbers are read from the user's own installed `version.json` during `prepare` (or passed explicitly on the CLI), so zigcraft never guesses wrong version numbers for new Minecraft releases.
 
 ## Roadmap summary
 
