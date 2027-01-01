@@ -6,39 +6,29 @@
 
 $ErrorActionPreference = "Stop"
 
-$repoRoot = Resolve-Path (Join-Path $PSScriptRoot "..")
+$repoRoot = (Resolve-Path (Join-Path $PSScriptRoot "..")).Path
 Push-Location $repoRoot
 try {
-    # Collect tracked/unignored files. Prefer git if inside a git working tree.
-    $files = @()
-    $gitCmd = Get-Command git -ErrorAction SilentlyContinue
-    if ($gitCmd -and (Test-Path -LiteralPath (Join-Path $repoRoot ".git"))) {
-        $tracked = & git ls-files --cached --others --exclude-standard 2>$null
-        if ($LASTEXITCODE -eq 0 -and $tracked) {
-            $files = @($tracked)
-        }
-    }
+    # Enumerate files in the working tree. Git is not required: this works on a
+    # source checkout, a downloaded ZIP, and after `git init`.
+    $files = Get-ChildItem -Path . -Recurse -File -Force |
+        Where-Object { $_.FullName -notmatch '[\\/]\.git[\\/]' -and $_.FullName -notmatch '[\\/]\.zig-cache[\\/]' -and $_.FullName -notmatch '[\\/]zig-out[\\/]' } |
+        ForEach-Object { $_.FullName.Substring($repoRoot.Length + 1).Replace('\', '/') }
 
-    if ($files.Count -eq 0) {
-        $files = Get-ChildItem -Path . -Recurse -File -Force |
-            Where-Object { $_.FullName -notmatch '[\\/]\.git[\\/]' -and $_.FullName -notmatch '[\\/]\.zig-cache[\\/]' -and $_.FullName -notmatch '[\\/]zig-out[\\/]' } |
-            ForEach-Object { $_.FullName.Substring($repoRoot.Path.Length + 1).Replace('\', '/') }
-    }
-
-    $forbiddenExtensions = @('.jar', '.class', '.mca', '.minecraft', '.litematic', '.zip')
+    $forbiddenExtensions = @('.jar', '.class', '.mca', '.minecraft', '.litematic', '.zip', '.exe')
     $errors = New-Object System.Collections.Generic.List[string]
     $checkedCount = 0
 
     foreach ($rel in $files) {
         if ([string]::IsNullOrWhiteSpace($rel)) { continue }
-        $relNorm = $rel.Replace('\', '/') -replace '^\./', ''
+        $relNorm = $rel -replace '^\./', ''
         $full = Join-Path $repoRoot $relNorm
         if (-not (Test-Path -LiteralPath $full -PathType Leaf)) { continue }
         $checkedCount++
 
         $ext = [System.IO.Path]::GetExtension($relNorm).ToLowerInvariant()
         if ($forbiddenExtensions -contains $ext) {
-            $errors.Add("Forbidden binary/world extension: $relNorm")
+            $errors.Add("Forbidden binary file extension: $relNorm")
             continue
         }
 
@@ -54,7 +44,9 @@ try {
         }
 
         # Large binary file check (> 2 MiB) — documentation text/images in docs/media are exempt up to 5 MiB
-        $size = (Get-Item -LiteralPath $full).Length
+        $size = 0
+        $item = Get-Item -LiteralPath $full -ErrorAction SilentlyContinue
+        if ($null -ne $item) { $size = $item.Length }
         if ($size -gt 2MB -and $relNorm -notmatch '^docs/media/') {
             $errors.Add("Suspiciously large file ($([math]::Round($size / 1MB, 2)) MiB): $relNorm")
         }
@@ -68,7 +60,7 @@ try {
         exit 1
     }
 
-    Write-Host "PUBLIC-TREE CHECK PASSED ($checkedCount files checked). No Mojang binaries, jars, or extracted assets found." -ForegroundColor Green
+    Write-Host "PUBLIC-TREE CHECK PASSED ($checkedCount files checked). No Mojang binaries, jars, or extracted assets found."
 }
 finally {
     Pop-Location
