@@ -1,0 +1,32 @@
+# Zig build artifacts
+.zig-cache/
+zig-cache/
+zig-out/
+zig-pkg/
+
+# Editor / OS files
+.vscode/
+.idea/
+*.swp
+*.swo
+.DS_Store
+Thumbs.db
+
+# NEVER commit Mojang / Minecraft binaries, jars, classes, or world files
+*.jar
+*.class
+*.mca
+*.minecraft
+*.litematic
+*.nbt
+
+# NEVER commit locally prepared Minecraft assets or extracted resources
+prepared/
+local-assets/
+.cairn-data/
+assets/minecraft/
+**/assets/minecraft/
+
+# Local config / secrets
+config.local.json
+*.local.json

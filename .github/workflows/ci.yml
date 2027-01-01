@@ -1,0 +1,41 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  public-tree-guard:
+    name: Clean-room public-tree check
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check for proprietary or forbidden files
+        shell: pwsh
+        run: ./tools/check_public_tree.ps1
+
+  build-and-test:
+    name: Zig build & unit tests
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+        zig: ["0.17.1"]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up Zig
+        uses: mlugg/setup-zig@v2
+        with:
+          version: ${{ matrix.zig }}
+      - name: Build
+        run: zig build
+      - name: Run unit tests
+        run: zig build test
+      - name: Smoke test CLI
+        run: zig build run -- version
