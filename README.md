@@ -98,6 +98,16 @@ CI runs this check plus `zig build` and `zig build test` on every PR.
 
 ---
 
+## Downloads
+
+Prebuilt release binaries (Windows, Linux, macOS) are attached to each [release](https://github.com/twich-star/cairn-zig/releases):
+
+- https://github.com/twich-star/cairn-zig/releases
+
+Tags matching `v*` also trigger the [release workflow](.github/workflows/release.yml), which builds `ReleaseFast` binaries for `x86_64-windows`, `x86_64-linux-gnu`, and `x86_64-macos` and uploads them to the release.
+
+---
+
 ## Contributing
 
 We welcome human and AI contributors! See:

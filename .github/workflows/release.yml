@@ -1,0 +1,31 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    name: Build release binaries
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up Zig
+        uses: mlugg/setup-zig@v2
+        with:
+          version: "0.17.1"
+      - name: Build Windows binary
+        run: zig build -Doptimize=ReleaseFast -Dtarget=x86_64-windows --prefix "$PWD/dist/win"
+      - name: Build Linux binary
+        run: zig build -Doptimize=ReleaseFast -Dtarget=x86_64-linux-gnu --prefix "$PWD/dist/linux"
+      - name: Build macOS binary
+        run: zig build -Doptimize=ReleaseFast -Dtarget=x86_64-macos --prefix "$PWD/dist/mac"
+      - name: Upload release assets
+        uses: softprops/action-gh-release@v2
+        with:
+          files: dist/win/bin/cairn.exe,dist/linux/bin/cairn,dist/mac/bin/cairn
+          generate_release_notes: true
